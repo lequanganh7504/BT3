@@ -59,7 +59,7 @@ async function apiFetch(endpoint, options = {}) {
     : await response.blob();
 
   if (!response.ok) {
-    throw new Error(data.message || "Yeu cau that bai");
+    throw new Error(data.message || "Yêu cầu thất bại");
   }
 
   return data;
@@ -89,9 +89,9 @@ function formatDate(value) {
 
 function buildStatusBadge(supplier) {
   if (supplier.status === "inactive") {
-    return '<span class="status-badge status-inactive">Ngung hoat dong</span>';
+    return '<span class="status-badge status-inactive">Ngừng hoạt động</span>';
   }
-  return '<span class="status-badge status-active">Dang hoat dong</span>';
+  return '<span class="status-badge status-active">Đang hoạt động</span>';
 }
 
 function renderUsers() {
@@ -115,19 +115,19 @@ function renderStats() {
 
   elements.statsGrid.innerHTML = `
     <article>
-      <p class="eyebrow">Tong ho so</p>
+      <p class="eyebrow">Tổng hồ sơ</p>
       <strong>${stats.total}</strong>
-      <span class="meta-line">Tong so nha cung cap hien co trong he thong</span>
+      <span class="meta-line">Tổng số nhà cung cấp hiện có trong hệ thống</span>
     </article>
     <article>
-      <p class="eyebrow">Dang hoat dong</p>
+      <p class="eyebrow">Đang hoạt động</p>
       <strong>${stats.active}</strong>
-      <span class="meta-line">San sang giao dich</span>
+      <span class="meta-line">Sẵn sàng giao dịch</span>
     </article>
     <article>
-      <p class="eyebrow">Tam dung</p>
+      <p class="eyebrow">Tạm dừng</p>
       <strong>${stats.inactive}</strong>
-      <span class="meta-line">Can kiem tra lai quan he hop tac</span>
+      <span class="meta-line">Cần kiểm tra lại quan hệ hợp tác</span>
     </article>
   `;
 
@@ -137,13 +137,13 @@ function renderStats() {
           (item) => `
             <div class="activity-item">
               <strong>${item.name}</strong>
-              <div class="meta-line">${item.status === "active" ? "Dang hoat dong" : "Ngung hoat dong"}</div>
+              <div class="meta-line">${item.status === "active" ? "Đang hoạt động" : "Ngừng hoạt động"}</div>
               <div class="meta-line">${formatDate(item.updatedAt)}</div>
             </div>
           `
         )
         .join("")
-    : '<div class="activity-item">Chua co du lieu cap nhat.</div>';
+    : '<div class="activity-item">Chưa có dữ liệu cập nhật.</div>';
 
   elements.topCities.innerHTML = stats.topCities.length
     ? stats.topCities
@@ -151,19 +151,19 @@ function renderStats() {
           (item) => `
             <div class="city-item">
               <strong>${item.city}</strong>
-              <div class="meta-line">${item.count} nha cung cap</div>
+              <div class="meta-line">${item.count} nhà cung cấp</div>
             </div>
           `
         )
         .join("")
-    : '<div class="city-item">Chua co du lieu thanh pho.</div>';
+    : '<div class="city-item">Chưa có dữ liệu thành phố.</div>';
 }
 
 function renderSuppliers() {
   if (!state.suppliers.length) {
     elements.supplierTableBody.innerHTML = `
       <tr>
-        <td colspan="7">Khong tim thay nha cung cap phu hop.</td>
+        <td colspan="7">Không tìm thấy nhà cung cấp phù hợp.</td>
       </tr>
     `;
     return;
@@ -195,8 +195,8 @@ function renderSuppliers() {
           </td>
           <td>
             <div class="table-actions">
-              <button data-action="edit" data-id="${supplier._id}" class="ghost-btn">Sua</button>
-              <button data-action="delete" data-id="${supplier._id}" class="danger-btn">Xoa</button>
+              <button data-action="edit" data-id="${supplier._id}" class="ghost-btn"> </button>
+              <button data-action="delete" data-id="${supplier._id}" class="danger-btn">Xóa</button>
             </div>
           </td>
         </tr>
@@ -301,13 +301,13 @@ async function submitSupplierForm(event) {
       method: "PUT",
       body: JSON.stringify(payload),
     });
-    showToast("Cap nhat nha cung cap thanh cong", "success");
+    showToast("Cập nhật nhà cung cấp thành công", "success");
   } else {
     await apiFetch("/api/suppliers", {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    showToast("Them nha cung cap thanh cong", "success");
+    showToast("Thêm nhà cung cấp thành công", "success");
   }
 
   await Promise.all([loadSuppliers(), loadStats()]);
@@ -318,7 +318,7 @@ async function deleteSupplier(supplierId) {
   await apiFetch(`/api/suppliers/${supplierId}`, {
     method: "DELETE",
   });
-  showToast("Da xoa nha cung cap", "success");
+  showToast("Đã xóa nhà cung cấp", "success");
   await Promise.all([loadSuppliers(), loadStats()]);
   resetForm();
 }
@@ -350,7 +350,7 @@ async function exportExcel() {
   const response = await fetch("/api/suppliers/export");
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.message || "Khong the xuat Excel");
+    throw new Error(error.message || "Không thể xuất Excel");
   }
 
   const blob = await response.blob();
@@ -366,17 +366,17 @@ function downloadTemplate() {
   const rows = [
     {
       supplierCode: "NCC999",
-      name: "Cong ty dien tu mau",
-      contactPerson: "Nguyen Van A",
+      name: "Công ty điện tử mẫu",
+      contactPerson: "Nguyễn Văn A",
       phone: "0912345678",
       email: "mau@example.com",
-      street: "12 Nguyen Trai",
-      district: "Thanh Xuan",
-      city: "Ha Noi",
+      street: "12 Nguyễn Trãi",
+      district: "Thanh Xuân",
+      city: "Hà Nội",
       taxCode: "0101234567",
       status: "active",
       logo: "",
-      notes: "Du lieu mau de import",
+      notes: "Dữ liệu mẫu để import",
       createdBy: state.users[0]?._id || "",
       updatedBy: state.users[0]?._id || "",
     },
@@ -425,7 +425,7 @@ async function handleImportFile(event) {
 
   const successCount = result.data.filter((item) => item.success).length;
   const failCount = result.data.length - successCount;
-  showToast(`Import xong: ${successCount} thanh cong, ${failCount} that bai`, failCount ? "info" : "success");
+  showToast(`Import xong: ${successCount} thành công, ${failCount} thất bại`, failCount ? "info" : "success");
   await Promise.all([loadSuppliers(), loadStats()]);
   event.target.value = "";
 }
@@ -445,7 +445,7 @@ function applyQuickFilter(event) {
 
 function handleError(error) {
   console.error(error);
-  showToast(error.message || "Da co loi xay ra", "error");
+  showToast(error.message || "Đã có lỗi xảy ra", "error");
 }
 
 function bindEvents() {
